@@ -102,7 +102,7 @@ which is a deeper problem than a polish pass.
 
 ## Verified counts
 
-- `npm test`: 337 tests, 337 pass, 0 fail.
+- Historical Wave 3 checkpoint: `npm test` then reported 337 tests, 337 pass, 0 fail. The current suite count is in `README.md`.
 - `node tools/verify.mjs`: 29 checks, all pass, zero console errors, zero
   uncaught exceptions, zero external requests, at 1440x900 and 390x844.
 - Impeccable detect: one warning remains (cream palette, deliberate). The
