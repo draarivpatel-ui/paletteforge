@@ -72,9 +72,10 @@ const DEFAULTS = {
   cvd: 'none',
   theme: 'light',
   base: '#c8451f',
+  customPalette: null,
 };
 
-const state = { ...DEFAULTS, customPalette: null };
+const state = { ...DEFAULTS };
 const poster = $('#poster');
 const pctx = poster.getContext('2d');
 
@@ -541,7 +542,7 @@ function syncButtons() {
 }
 
 function syncHash() {
-  const h = encodeState({ ...state, harmony: state.customPalette ? '' : state.harmony });
+  const h = encodeState(state);
   if (location.hash !== h) history.replaceState(null, '', h);
 }
 
@@ -955,7 +956,6 @@ window.addEventListener('hashchange', () => {
   const s = decodeState(location.hash, DEFAULTS);
   if (!s) return;
   Object.assign(state, s);
-  state.customPalette = null;
   render();
   announce('poster restored from link');
 });

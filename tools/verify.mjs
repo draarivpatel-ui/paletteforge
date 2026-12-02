@@ -286,6 +286,55 @@ async function runViewport(w, h, label, url = appUrl) {
   const swatchCount = await evaluate(`document.querySelectorAll('#swatches .swatch').length`);
   note(`${label}: sample extraction by click`, srcNote.includes('median cut') && swatchCount === 5, `${swatchCount} swatches`);
 
+  await realClick('#cvd-deuteranopia');
+  await realClick('#btn-theme');
+  const extractedSnapshot = `(() => ({
+    hash: location.hash,
+    hexes: Array.from(document.querySelectorAll('#swatches .hex'), (el) => el.textContent),
+    meta: document.getElementById('placard-meta').textContent,
+    source: document.getElementById('palette-source-note').textContent,
+    theme: document.documentElement.dataset.theme,
+    checked: document.querySelectorAll('#harmony-group [aria-checked="true"]').length,
+  }))()`;
+  const extracted = await evaluate(extractedSnapshot);
+  await evaluate(`Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+    writeText: async (text) => { window.__pfCopiedLink = text; },
+  }}); true`);
+  await realClick('#btn-copy');
+  const copied = await evaluate('window.__pfCopiedLink');
+  const copiedParams = new URLSearchParams(new URL(copied).hash.slice(1));
+  note(`${label}: extracted share link carries natural swatches`,
+    copied === url + extracted.hash && copiedParams.get('customPalette')?.split(',').length === 5);
+
+  await send('Page.reload', {}, S);
+  await sleep(1600);
+  const extractedReload = await evaluate(extractedSnapshot);
+  note(`${label}: extracted share reload restores swatches and mode`,
+    extracted.checked === 0 && extracted.theme === 'dark' &&
+    JSON.stringify(extractedReload) === JSON.stringify(extracted));
+
+  await evaluate(`location.hash = '#seed=legacy&harmony=analogous'; true`);
+  await sleep(300);
+  const legacy = await evaluate(extractedSnapshot);
+  note(`${label}: legacy hashchange clears extracted mode`, legacy.checked === 1 &&
+    legacy.meta.includes('analogous') && !legacy.source.includes('median cut') &&
+    !new URLSearchParams(legacy.hash.slice(1)).has('customPalette'));
+
+  await evaluate(`location.hash = ${JSON.stringify(extracted.hash)}; true`);
+  await sleep(300);
+  note(`${label}: extracted hashchange restores swatches and mode`,
+    JSON.stringify(await evaluate(extractedSnapshot)) === JSON.stringify(extracted));
+
+  await evaluate(`location.hash = '#harmony=triadic&customPalette=%23112233,bogus'; true`);
+  await sleep(300);
+  const invalidPalette = await evaluate(extractedSnapshot);
+  note(`${label}: malformed palette hash falls back to harmony`, invalidPalette.checked === 1 &&
+    invalidPalette.meta.includes('triadic') && !invalidPalette.source.includes('median cut'));
+  await evaluate(`location.hash = ${JSON.stringify(extracted.hash)}; true`);
+  await sleep(300);
+  await realClick('#btn-theme');
+  await realClick('#cvd-none');
+
   // Surprise button regenerates.
   const before = await evaluate(`document.getElementById('placard-meta').textContent`);
   await realClick('#btn-surprise');

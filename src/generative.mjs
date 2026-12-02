@@ -645,7 +645,7 @@ export function drawOps(ctx, ops, scale = 1) {
 // URL hash state codec with strict validation
 // ---------------------------------------------------------------------------
 
-export const STATE_KEYS = ['seed', 'mode', 'harmony', 'symmetry', 'cvd', 'theme', 'base'];
+export const STATE_KEYS = ['seed', 'mode', 'harmony', 'symmetry', 'cvd', 'theme', 'base', 'customPalette'];
 
 export function sanitizeSeed(s) {
   // Strip control characters and cap length; keep any printable text.
@@ -661,6 +661,12 @@ export function sanitizeBaseHex(v) {
   return c ? rgbToHex(c.r, c.g, c.b) : null;
 }
 
+function sanitizeCustomPalette(palette) {
+  if (!Array.isArray(palette) || palette.length < 1 || palette.length > 5) return null;
+  const hexes = Array.from(palette, (hex) => typeof hex === 'string' ? sanitizeBaseHex(hex) : null);
+  return hexes.every((hex) => hex !== null) ? hexes : null;
+}
+
 export function encodeState(state) {
   const p = new URLSearchParams();
   p.set('seed', sanitizeSeed(state.seed) || 'atelier');
@@ -671,6 +677,8 @@ export function encodeState(state) {
   if (state.theme === 'dark') p.set('theme', 'dark');
   const base = sanitizeBaseHex(state.base);
   if (base) p.set('base', base);
+  const customPalette = sanitizeCustomPalette(state.customPalette);
+  if (customPalette) p.set('customPalette', customPalette.join(','));
   return '#' + p.toString();
 }
 
@@ -710,6 +718,8 @@ export function decodeState(hash, defaults = {}) {
     const b = sanitizeBaseHex(base);
     if (b) out.base = b;
   }
+  const customPalette = p.get('customPalette');
+  if (customPalette !== null) out.customPalette = sanitizeCustomPalette(customPalette.split(','));
   return out;
 }
 

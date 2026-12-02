@@ -1,6 +1,7 @@
 // URL hash codec: symmetry, validation, tamper resilience.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { extractPaletteFromPixels } from '../src/color-science.mjs';
 import {
   encodeState,
   decodeState,
@@ -116,4 +117,84 @@ test('batch4 seed cap counts code points and never splits emoji', () => {
   assert.equal(clean.includes('\uFFFD'), false);
   const rt = decodeState(encodeState({ ...DEF, seed }), DEF);
   assert.equal(rt.seed, clean);
+});
+
+const EXTRACTED_DEFAULTS = { ...DEF, base: '#c8451f', customPalette: null };
+const EXTRACTED_HEXES = ['#112233', '#445566', '#778899', '#aabbcc', '#ddeeff'];
+
+test('extracted share round-trips the complete studio state', () => {
+  const state = {
+    ...EXTRACTED_DEFAULTS,
+    seed: 'extracted study & light',
+    mode: 'wallpaper',
+    harmony: 'tetradic',
+    symmetry: 'p6m',
+    cvd: 'deuteranopia',
+    theme: 'dark',
+    customPalette: EXTRACTED_HEXES,
+  };
+  const hash = encodeState(state);
+  assert.deepEqual(decodeState(hash, EXTRACTED_DEFAULTS), state);
+  assert.equal(encodeState(decodeState(hash, EXTRACTED_DEFAULTS)), hash);
+});
+
+test('actual pixel extraction survives share restoration', () => {
+  const rgba = new Uint8ClampedArray([
+    17, 34, 51, 255, 68, 85, 102, 255, 119, 136, 153, 255,
+    170, 187, 204, 255, 221, 238, 255, 255,
+  ]);
+  const customPalette = extractPaletteFromPixels(rgba, 5, 1, 5).map((swatch) => swatch.hex);
+  assert.deepEqual(customPalette, EXTRACTED_HEXES);
+  const hash = encodeState({ ...EXTRACTED_DEFAULTS, customPalette });
+  assert.deepEqual(decodeState(hash, EXTRACTED_DEFAULTS).customPalette, EXTRACTED_HEXES);
+});
+
+test('extracted shares preserve one to five swatches including repeated colors', () => {
+  for (let count = 1; count <= 5; count++) {
+    const customPalette = ['#ddeeff', '#112233', '#112233', '#778899', '#445566'].slice(0, count);
+    const hash = encodeState({ ...EXTRACTED_DEFAULTS, customPalette });
+    assert.deepEqual(decodeState(hash, EXTRACTED_DEFAULTS).customPalette, customPalette);
+  }
+});
+
+test('custom share swatches normalize accepted hex spellings', () => {
+  const customPalette = ['#ABC', '#AABBCC', '#112233ff'];
+  const want = ['#aabbcc', '#aabbcc', '#112233'];
+  const hash = encodeState({ ...EXTRACTED_DEFAULTS, customPalette });
+  assert.deepEqual(decodeState(hash, EXTRACTED_DEFAULTS).customPalette, want);
+  const params = new URLSearchParams({ customPalette: customPalette.join(',') });
+  assert.deepEqual(decodeState('#' + params, EXTRACTED_DEFAULTS).customPalette, want);
+});
+
+test('invalid custom palettes are not serialized', () => {
+  const cases = [
+    null, [], {}, '#112233', EXTRACTED_HEXES.concat('#ffffff'),
+    ['#112233', 'not-a-color'], ['#112233', null], [112233],
+    ['#112233', '<img src=x onerror=alert(1)>'],
+    Array(3),
+  ];
+  for (const customPalette of cases) {
+    const hash = encodeState({ ...EXTRACTED_DEFAULTS, customPalette });
+    assert.equal(new URLSearchParams(hash.slice(1)).has('customPalette'), false);
+    assert.equal(decodeState(hash, EXTRACTED_DEFAULTS).customPalette, null);
+  }
+});
+
+test('malformed custom share payloads fall back without partially restoring colors', () => {
+  for (const payload of ['', '#112233,', '#112233,bogus', '[]',
+    '#112233,<script>alert(1)</script>', EXTRACTED_HEXES.concat('#ffffff').join(',')]) {
+    const params = new URLSearchParams({ customPalette: payload, harmony: 'analogous' });
+    const restored = decodeState('#' + params, EXTRACTED_DEFAULTS);
+    assert.equal(restored.customPalette, null);
+    assert.equal(restored.harmony, 'analogous');
+  }
+});
+
+test('ordinary and legacy links clear previously extracted studio state', () => {
+  for (const hash of ['', '#', '#seed=legacy&harmony=analogous', encodeState(EXTRACTED_DEFAULTS)]) {
+    const state = { ...EXTRACTED_DEFAULTS, customPalette: EXTRACTED_HEXES };
+    Object.assign(state, decodeState(hash, EXTRACTED_DEFAULTS));
+    assert.equal(state.customPalette, null);
+    assert.equal(new URLSearchParams(encodeState(state).slice(1)).has('customPalette'), false);
+  }
 });
