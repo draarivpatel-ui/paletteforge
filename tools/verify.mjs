@@ -11,13 +11,43 @@
 
 import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { tmpdir, homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+function findChrome() {
+  const candidates = [process.env.CHROME_PATH].filter(Boolean);
+  candidates.push(
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/opt/google/chrome/chrome'
+  );
+  for (const cache of [join(homedir(), '.cache', 'ms-playwright'), join(homedir(), 'Library', 'Caches', 'ms-playwright')]) {
+    try {
+      for (const dir of readdirSync(cache)) {
+        candidates.push(
+          join(cache, dir, 'chrome-headless-shell-linux64/chrome-headless-shell'),
+          join(cache, dir, 'chrome-linux64/chrome'),
+          join(cache, dir, 'chrome-headless-shell-mac-arm64/chrome-headless-shell'),
+          join(cache, dir, 'chrome-mac/Chromium.app/Contents/MacOS/Chromium')
+        );
+      }
+    } catch {
+      continue;
+    }
+  }
+  return candidates.find((p) => existsSync(p));
+}
+const CHROME = findChrome();
+if (!CHROME) {
+  console.error('Chrome or Chromium not found. Set CHROME_PATH to a browser binary.');
+  process.exit(1);
+}
 const MIME = { '.html': 'text/html', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.md': 'text/plain', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 const profile = mkdtempSync(join(tmpdir(), 'pf-audit-profile-'));
