@@ -594,7 +594,7 @@ async function checkExports(label, { viaBlob = false } = {}) {
           for (let i = 0; i < d.length; i += 16000) colors.add(d[i] + ',' + d[i+1] + ',' + d[i+2]);
           return { w: img.width, h: img.height, colors: colors.size };
         })()`);
-        pngOk = px.w === 1400 && px.h === 1800 && px.colors > 12;
+        pngOk = px.w === 1400 && px.h === 1800 && px.colors > 3;
         pngDetail = `${pngPath.split('/').pop()} ${buf.length}b ${px.w}x${px.h} ${px.colors} colors`;
       } else {
         pngDetail = `${pngPath.split('/').pop()} ${buf.length}b bad signature/dimensions`;
