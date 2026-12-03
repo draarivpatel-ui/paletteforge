@@ -4,7 +4,7 @@ A zero-dependency OKLCH color-science and seeded generative poster studio, built
 site. Open `index.html` over any static file server and everything runs locally in the page: no
 build step, no packages, no external network requests of any kind.
 
-**Live demo:** [https://aariv.me/paletteforge/](https://aariv.me/paletteforge/)
+**Live demo:** [https://aariv.xyz/paletteforge/](https://aariv.xyz/paletteforge/)
 
 ## What it does
 
@@ -84,7 +84,7 @@ The suite currently reports 721 passing checks with zero failures:
 npm test
 ```
 
-which is `node --test tests/`. The suite covers round-trip accuracy, gamut-bisection invariants,
+which is `node --test`. The suite covers round-trip accuracy, gamut-bisection invariants,
 WCAG golden values, CVD matrix algebra and monotonicity, median-cut edges, NaN hardening, PRNG
 goldens, byte-identical SVG output, SVG validity and escaping, URL hash tampering, OKLCH input
 parsing, proof-report structure, token-export determinism, and static hygiene on the shipped
