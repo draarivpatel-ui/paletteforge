@@ -52,7 +52,12 @@ test('zero external network references in shipped code', async (t) => {
   for (const f of files) {
     await t.test(f, () => {
       const s = read(f);
-      const scrubbed = s.replace(/xmlns="http:\/\/www\.w3\.org[^"]*"/g, '').replace(/<!--[^]*?-->/g, '');
+      // The social preview image is named by its first-party absolute URL because link
+      // crawlers need one; the page itself never requests it.
+      const scrubbed = s
+        .replace(/https:\/\/aariv\.xyz\/paletteforge\/docs\/og-preview\.png/g, '')
+        .replace(/xmlns="http:\/\/www\.w3\.org[^"]*"/g, '')
+        .replace(/<!--[^]*?-->/g, '');
       assert.ok(!/https?:\/\//.test(scrubbed), `external URL in ${f}`);
       assert.ok(!/@import/.test(s), `@import in ${f}`);
       assert.ok(!/\bfetch\s*\(|XMLHttpRequest|new EventSource|sendBeacon/.test(s), `network call in ${f}`);

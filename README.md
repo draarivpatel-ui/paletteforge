@@ -78,7 +78,7 @@ tools/verify.mjs        headless browser verification script
 
 ## Verification
 
-The suite currently reports 721 passing checks with zero failures:
+The suite currently reports 723 passing checks with zero failures:
 
 ```
 npm test
