@@ -631,7 +631,7 @@ input[type="color"]:focus-visible { outline: 2px solid var(--accent); outline-of
 
 .lab-apply {
   font-size: 10.5px;
-  min-height: 0;
+  min-height: 24px;
   padding: 3px 8px;
   margin-left: 8px;
   border-color: var(--hairline);
@@ -762,6 +762,7 @@ input[type="color"]:focus-visible { outline: 2px solid var(--accent); outline-of
 
 @media (max-width: 820px), (pointer: coarse) {
   button, input[type="text"], input[type="color"], .drop { min-height: 44px; }
+  input[type="text"] { font-size: 16px; }
   input[type="color"] { width: 44px; height: 44px; }
   .btn-grid button, .btn-grid.subtle button, button.quiet { min-height: 44px; }
 }
