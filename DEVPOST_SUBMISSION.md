@@ -11,11 +11,11 @@ PaletteForge is an offline color-science studio that turns any seed phrase into 
 
 ## 60-second judge demo script
 
-- 0-10 seconds: Open the live demo. In **Seed text**, type `orbital orchard` and click **Apply**. Point to the poster, museum-style placard, palette swatches, and hue wheel.
-- 10-20 seconds: Under **Composition**, choose **Wallpaper symmetry** and `p6m`. Under **Harmony**, choose **Triadic**. Explain that the seed, mode, harmony, symmetry, vision mode, theme, and base color are encoded in the URL hash.
-- 20-30 seconds: Under **Vision**, choose **Deuteranopia**, then **Full color**. The poster and contrast matrix update through the color-vision simulation while the hue wheel continues to show the natural palette.
+- 0-10 seconds: Open the live demo and click **Run 30s Judge Demo** above the poster. The page loads the deterministic `orbital orchard` OKLCH seed itself, repaints the poster, and immediately raises the live proof verdict card.
+- 10-20 seconds: Read the verdict card while the guided sequence steps through protanopia, deuteranopia, tritanopia, and full color: three Machado simulations, the WCAG AA unordered-pair audit, the tightest color-difference pair, and the SHA-256 tamper result are all visible without scrolling.
+- 20-30 seconds: Point to the poster, museum-style placard, palette swatches, and hue wheel as the final guided step restores full color and announces completion at 30 seconds.
 - 30-40 seconds: Click **Export SVG** and **Proof report JSON**. The SVG is deterministic for the same state; the proof report recomputes AA, AAA, large-text, and non-text ratios under full vision and all three simulations.
-- 40-50 seconds: Scroll to **Audited export** and click **Verify and tamper demo**. The page reports that the digest verified live and that a copy with one flipped field was rejected.
+- 40-50 seconds: Scroll to **Audited export** and click **Verify and tamper demo**. The page independently confirms the same digest discipline shown in the top verdict card: the original verifies live and a copy with one flipped field is rejected.
 - 50-60 seconds: Click **Run self-tests** in the footer. The **Self-tests** panel lists deterministic browser checks. Finish with **Copy share link** to show that the exact poster state is portable.
 
 ## Inspiration
