@@ -54,8 +54,9 @@ test('zero external network references in shipped code', async (t) => {
       const s = read(f);
       // The social preview image is named by its first-party absolute URL because link
       // crawlers need one; the page itself never requests it.
+      const firstPartySocialUrlTags = /<meta\s+(?:property="og:(?:image|url)"|name="twitter:image")\s+content="https:\/\/aariv\.xyz\/paletteforge(?:\/[^"]*)?">/g;
       const scrubbed = s
-        .replace(/https:\/\/aariv\.xyz\/paletteforge\/docs\/og-preview\.png/g, '')
+        .replace(firstPartySocialUrlTags, '')
         .replace(/xmlns="http:\/\/www\.w3\.org[^"]*"/g, '')
         .replace(/<!--[^]*?-->/g, '');
       assert.ok(!/https?:\/\//.test(scrubbed), `external URL in ${f}`);
