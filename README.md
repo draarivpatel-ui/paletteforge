@@ -4,7 +4,7 @@ A zero-dependency OKLCH color-science and seeded generative poster studio, built
 site. Open `index.html` over any static file server and everything runs locally in the page: no
 build step, no packages, no external network requests of any kind.
 
-**Live demo:** [https://aariv.xyz/paletteforge/](https://aariv.xyz/paletteforge/)
+**Live demo:** [https://aariv.xyz/paletteforge/](https://aariv.xyz/paletteforge/) | **Judge submission:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
 
 ## What it does
 
@@ -76,7 +76,7 @@ tests/                  node --test suite
 tools/verify.mjs        headless browser verification script
 ```
 
-## Tests
+## Verification
 
 The suite currently reports 721 passing checks with zero failures:
 
@@ -90,7 +90,7 @@ goldens, byte-identical SVG output, SVG validity and escaping, URL hash tamperin
 parsing, proof-report structure, token-export determinism, and static hygiene on the shipped
 files.
 
-## Run
+## Quick start
 
 Any static server works; from this directory:
 
