@@ -6,6 +6,9 @@ clip is voice-ref.wav plus its exact words in voice-ref.txt (chosen 2026-11-01
 over Chatterbox). Seed 1 tested clean; if a line sounds off, retake it by
 editing that unit's "seed" in the job file (2 or 3).
 
+Point OMNIVOICE_REF at your voice-ref.wav (voice-ref.txt sits beside it);
+the default is ./voice-ref.wav relative to the working directory.
+
     nice -n 15 ~/mlx-audio-venv/bin/python scripts/omnivoice_say.py job.json
 
 job.json: {"seed": 1, "units": [{"id": "s0-0", "text": "...", "out": "/abs/x.wav",
@@ -15,6 +18,7 @@ file with durations, rms and seconds-per-word outlier flags. The model loads
 once per invocation, so keep the whole job in one file.
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -22,7 +26,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-REF = Path.home() / "Hub/personal/DDC Portfolio - Aariv Patel/Club Materials/Video/voice-ref.wav"
+REF = Path(os.environ.get("OMNIVOICE_REF", "voice-ref.wav")).expanduser()
 REF_TEXT = REF.with_name("voice-ref.txt").read_text().strip()
 MODEL = "mlx-community/OmniVoice-bf16"
 
